@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Building2, LayoutDashboard, Users, ChevronDown } from "lucide-react";
+import { Building2, LayoutDashboard, Users, ChevronDown, HardHat } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 
@@ -38,9 +38,12 @@ const Sidebar = () => {
             </Link>
           </CollapsibleContent>
         </Collapsible>
+        <Link to="/obras">
+          <Button variant={isActive("/obras") ? "secondary" : "ghost"} className="w-full justify-start text-md">
+            <HardHat className="mr-2 h-5 w-5" />
+            Obras
+          </Button>
+        </Link>
       </nav>
     </aside>
   );
-};
-
-export default Sidebar;

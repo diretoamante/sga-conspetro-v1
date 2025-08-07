@@ -4,7 +4,7 @@ import { Users, HardHat, Truck, Archive, DollarSign } from "lucide-react";
 
 const modules = [
   { title: "Recursos Humanos", description: "Gerencie funcionários e equipes.", icon: Users, path: "/rh/funcionarios", enabled: true },
-  { title: "Obras", description: "Acompanhe licitações e contratos.", icon: HardHat, path: "#", enabled: false },
+  { title: "Obras", description: "Acompanhe licitações e contratos.", icon: HardHat, path: "/obras", enabled: true },
   { title: "Frota", description: "Controle veículos e manutenções.", icon: Truck, path: "#", enabled: false },
   { title: "Patrimônio", description: "Administre os bens da empresa.", icon: Archive, path: "#", enabled: false },
   { title: "Financeiro", description: "Gerencie contas a pagar e receber.", icon: DollarSign, path: "#", enabled: false },

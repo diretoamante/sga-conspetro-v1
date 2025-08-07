@@ -8,6 +8,8 @@ import Layout from "./components/Layout";
 import Dashboard from "./pages/Dashboard";
 import EmployeesPage from "./pages/rh/EmployeesPage";
 import EmployeeFormPage from "./pages/rh/EmployeeFormPage";
+import ObrasPage from "./pages/obras/ObrasPage";
+import ObraFormPage from "./pages/obras/ObraFormPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,9 +23,14 @@ const App = () => (
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Dashboard />} />
+            {/* RH */}
             <Route path="/rh/funcionarios" element={<EmployeesPage />} />
             <Route path="/rh/funcionarios/novo" element={<EmployeeFormPage />} />
             <Route path="/rh/funcionarios/editar/:id" element={<EmployeeFormPage />} />
+            {/* Obras */}
+            <Route path="/obras" element={<ObrasPage />} />
+            <Route path="/obras/nova" element={<ObraFormPage />} />
+            <Route path="/obras/editar/:id" element={<ObraFormPage />} />
           </Route>
           {/* As rotas de login/autenticação podem ser adicionadas aqui fora do Layout principal */}
           <Route path="*" element={<NotFound />} />
