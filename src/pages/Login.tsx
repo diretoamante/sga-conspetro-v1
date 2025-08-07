@@ -1,5 +1,4 @@
 import { Auth } from '@supabase/auth-ui-react';
-import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -21,7 +20,6 @@ const Login = () => {
         <h2 className="text-2xl font-bold text-center">Acessar o Sistema</h2>
         <Auth
           supabaseClient={supabase}
-          appearance={{ theme: ThemeSupa }}
           providers={[]}
           theme="light"
           localization={{
