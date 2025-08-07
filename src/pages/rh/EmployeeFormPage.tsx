@@ -139,17 +139,17 @@ const EmployeeFormPage = () => {
         title={isEditing ? "Editar Funcionário" : "Adicionar Funcionário"}
         description={`Preencha os dados abaixo para ${isEditing ? "atualizar o" : "cadastrar um novo"} funcionário.`}
       />
-      <Tabs defaultValue="pessoal" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="pessoal">Dados Pessoais</TabsTrigger>
-          <TabsTrigger value="endereco">Endereço</TabsTrigger>
-          <TabsTrigger value="profissional">Profissional</TabsTrigger>
-          <TabsTrigger value="adicional">Adicionais</TabsTrigger>
-          {isEditing && <TabsTrigger value="documentos">Documentos</TabsTrigger>}
-        </TabsList>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Tabs defaultValue="pessoal" className="w-full">
+            <TabsList className="mb-4">
+              <TabsTrigger value="pessoal">Dados Pessoais</TabsTrigger>
+              <TabsTrigger value="endereco">Endereço</TabsTrigger>
+              <TabsTrigger value="profissional">Profissional</TabsTrigger>
+              <TabsTrigger value="adicional">Adicionais</TabsTrigger>
+              {isEditing && <TabsTrigger value="documentos">Documentos</TabsTrigger>}
+            </TabsList>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
             <TabsContent value="pessoal">
               <Card>
                 <CardHeader><CardTitle>Dados Pessoais e Contato</CardTitle></CardHeader>
@@ -223,19 +223,19 @@ const EmployeeFormPage = () => {
               </div>
             </TabsContent>
             
-            <div className="flex justify-end gap-2 mt-6">
-              <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
-              <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar Dados"}</Button>
-            </div>
-          </form>
-        </Form>
-        
-        {isEditing && id && (
-          <TabsContent value="documentos">
-            <EmployeeDocuments employeeId={id} />
-          </TabsContent>
-        )}
-      </Tabs>
+            {isEditing && id && (
+              <TabsContent value="documentos">
+                <EmployeeDocuments employeeId={id} />
+              </TabsContent>
+            )}
+          </Tabs>
+          
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
+            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar Dados"}</Button>
+          </div>
+        </form>
+      </Form>
     </>
   );
 };
