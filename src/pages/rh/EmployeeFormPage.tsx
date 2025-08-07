@@ -230,7 +230,7 @@ const EmployeeFormPage = () => {
             )}
           </Tabs>
           
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 mt-6">
             <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar Dados"}</Button>
           </div>
