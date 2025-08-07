@@ -55,6 +55,17 @@ const EmployeeFormPage = () => {
   };
 
   const onSubmit = (data: Employee) => {
+    // Checagem de unicidade do CPF
+    const cpfExists = employeesDB.some(
+      (e) => e.cpf === data.cpf && e.id !== id
+    );
+
+    if (cpfExists) {
+      form.setError("cpf", { type: "manual", message: "Este CPF já está cadastrado." });
+      showError("Este CPF já está cadastrado.");
+      return;
+    }
+
     try {
       if (isEditing && employee) {
         const index = employeesDB.findIndex(e => e.id === id);
@@ -158,7 +169,7 @@ const EmployeeFormPage = () => {
                   <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <FormField control={form.control} name="banco" render={({ field }) => (<FormItem><FormLabel>Banco</FormLabel><FormControl><Input placeholder="Ex: 341 (Itaú)" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="agencia" render={({ field }) => (<FormItem><FormLabel>Agência</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="conta" render={({ field }) => (<FormItem><FormLabel>Conta</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="conta" render={({ field }) => (<FormItem><FormLabel>Conta</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>)} />
                     <FormField control={form.control} name="tipoConta" render={({ field }) => (<FormItem><FormLabel>Tipo de Conta</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{tipoContaBancariaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
                   </CardContent>
                 </Card>

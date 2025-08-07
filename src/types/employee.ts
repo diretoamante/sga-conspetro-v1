@@ -26,13 +26,47 @@ export const cnhCategoriaEnum = z.enum(["A", "B", "C", "D", "E", "AB", "AC", "AD
 
 export const tipoContaBancariaEnum = z.enum(["Corrente", "Poupança"]);
 
+// Função para validar CPF
+function validateCPF(cpfStr: string): boolean {
+  const cpf = cpfStr.replace(/[^\d]+/g, '');
+  if (cpf.length !== 11 || /^(.)\1+$/.test(cpf)) {
+    return false;
+  }
+  let sum = 0;
+  let remainder;
+  for (let i = 1; i <= 9; i++) {
+    sum = sum + parseInt(cpf.substring(i - 1, i)) * (11 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) {
+    remainder = 0;
+  }
+  if (remainder !== parseInt(cpf.substring(9, 10))) {
+    return false;
+  }
+  sum = 0;
+  for (let i = 1; i <= 10; i++) {
+    sum = sum + parseInt(cpf.substring(i - 1, i)) * (12 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) {
+    remainder = 0;
+  }
+  if (remainder !== parseInt(cpf.substring(10, 11))) {
+    return false;
+  }
+  return true;
+}
 
 export const employeeSchema = z.object({
   id: z.string().optional(),
   
   // Dados Pessoais
   nomeCompleto: z.string().min(3, { message: "Nome completo é obrigatório." }),
-  cpf: z.string().length(11, { message: "CPF deve conter 11 dígitos." }).refine(val => /^\d+$/.test(val), { message: "CPF deve conter apenas números." }),
+  cpf: z.string()
+    .min(11, { message: "CPF deve conter 11 dígitos." })
+    .max(11, { message: "CPF deve conter 11 dígitos." })
+    .refine(validateCPF, { message: "CPF inválido." }),
   rg: z.string().optional(),
   dataNascimento: z.date({ required_error: "Data de nascimento é obrigatória." }),
   escolaridade: escolaridadeEnum.optional(),
