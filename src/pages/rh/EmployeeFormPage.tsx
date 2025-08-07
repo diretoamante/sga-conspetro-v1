@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Employee, employeeSchema, escolaridadeEnum, estadoCivilEnum, cnhCategoriaEnum, tipoContaBancariaEnum } from "@/types/employee";
 import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
+import EmployeeDocuments from "./EmployeeDocuments";
 
 const fetchEmployee = async (id: string) => {
   const { data, error } = await supabase.from("employees").select("*").eq("id", id).single();
@@ -77,7 +78,7 @@ const EmployeeFormPage = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['employees'] });
       showSuccess(`Funcionário ${isEditing ? 'atualizado' : 'cadastrado'} com sucesso!`);
-      navigate("/rh/funcionarios");
+      if (!isEditing) navigate("/rh/funcionarios");
     },
     onError: (error: any) => {
       showError(`Erro ao salvar: ${error.message}`);
@@ -128,7 +129,7 @@ const EmployeeFormPage = () => {
     mutation.mutate({ ...data, cpf: cleanCpf });
   };
 
-  if (isLoading) {
+  if (isLoading && isEditing) {
     return <div className="flex items-center justify-center">Carregando dados do funcionário...</div>;
   }
 
@@ -138,24 +139,24 @@ const EmployeeFormPage = () => {
         title={isEditing ? "Editar Funcionário" : "Adicionar Funcionário"}
         description={`Preencha os dados abaixo para ${isEditing ? "atualizar o" : "cadastrar um novo"} funcionário.`}
       />
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <Tabs defaultValue="pessoal">
-            <TabsList className="mb-4">
-              <TabsTrigger value="pessoal">Dados Pessoais</TabsTrigger>
-              <TabsTrigger value="endereco">Endereço</TabsTrigger>
-              <TabsTrigger value="profissional">Profissional</TabsTrigger>
-              <TabsTrigger value="adicional">Adicionais</TabsTrigger>
-            </TabsList>
+      <Tabs defaultValue="pessoal" className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="pessoal">Dados Pessoais</TabsTrigger>
+          <TabsTrigger value="endereco">Endereço</TabsTrigger>
+          <TabsTrigger value="profissional">Profissional</TabsTrigger>
+          <TabsTrigger value="adicional">Adicionais</TabsTrigger>
+          {isEditing && <TabsTrigger value="documentos">Documentos</TabsTrigger>}
+        </TabsList>
 
-            {/* DADOS PESSOAIS */}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <TabsContent value="pessoal">
               <Card>
                 <CardHeader><CardTitle>Dados Pessoais e Contato</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="nomeCompleto" render={({ field }) => (<FormItem><FormLabel>Nome Completo</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormMessage>)} />
                     <FormField control={form.control} name="telefone" render={({ field }) => (<FormItem><FormLabel>Telefone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="cpf" render={({ field }) => (<FormItem><FormLabel>CPF</FormLabel><FormControl><Input placeholder="Apenas números" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="rg" render={({ field }) => (<FormItem><FormLabel>RG</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -167,7 +168,6 @@ const EmployeeFormPage = () => {
               </Card>
             </TabsContent>
 
-            {/* ENDEREÇO */}
             <TabsContent value="endereco">
               <Card>
                 <CardHeader><CardTitle>Endereço</CardTitle></CardHeader>
@@ -185,7 +185,6 @@ const EmployeeFormPage = () => {
               </Card>
             </TabsContent>
 
-            {/* PROFISSIONAL */}
             <TabsContent value="profissional">
               <Card>
                 <CardHeader><CardTitle>Dados Profissionais</CardTitle></CardHeader>
@@ -202,7 +201,6 @@ const EmployeeFormPage = () => {
               </Card>
             </TabsContent>
 
-            {/* ADICIONAIS */}
             <TabsContent value="adicional">
               <div className="space-y-6">
                 <Card>
@@ -218,20 +216,26 @@ const EmployeeFormPage = () => {
                   <CardContent className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <FormField control={form.control} name="banco" render={({ field }) => (<FormItem><FormLabel>Banco</FormLabel><FormControl><Input placeholder="Ex: 341 (Itaú)" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="agencia" render={({ field }) => (<FormItem><FormLabel>Agência</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="conta" render={({ field }) => (<FormItem><FormLabel>Conta</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="conta" render={({ field }) => (<FormItem><FormLabel>Conta</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>)} />
                     <FormField control={form.control} name="tipoConta" render={({ field }) => (<FormItem><FormLabel>Tipo de Conta</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{tipoContaBancariaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
                   </CardContent>
                 </Card>
               </div>
             </TabsContent>
-          </Tabs>
-
-          <div className="flex justify-end gap-2 mt-6">
-            <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
-            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar"}</Button>
-          </div>
-        </form>
-      </Form>
+            
+            <div className="flex justify-end gap-2 mt-6">
+              <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
+              <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar Dados"}</Button>
+            </div>
+          </form>
+        </Form>
+        
+        {isEditing && id && (
+          <TabsContent value="documentos">
+            <EmployeeDocuments employeeId={id} />
+          </TabsContent>
+        )}
+      </Tabs>
     </>
   );
 };
