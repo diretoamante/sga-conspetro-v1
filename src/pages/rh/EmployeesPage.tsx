@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { employeesDB } from "@/data/mock";
 import { Employee } from "@/types/employee";
 import { showSuccess } from "@/utils/toast";
+import { PageHeader } from "@/components/PageHeader";
 
 const EmployeesPage = () => {
   const navigate = useNavigate();
@@ -35,16 +36,15 @@ const EmployeesPage = () => {
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Funcionários</h1>
-          <p className="text-muted-foreground">Liste, adicione, edite e remova funcionários.</p>
-        </div>
+      <PageHeader
+        title="Funcionários"
+        description="Liste, adicione, edite e remova funcionários."
+      >
         <Button onClick={() => navigate("/rh/funcionarios/novo")}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Adicionar Funcionário
         </Button>
-      </div>
+      </PageHeader>
       <Card>
         <CardContent className="p-0">
           <Table>
@@ -53,6 +53,7 @@ const EmployeesPage = () => {
                 <TableHead>Nome</TableHead>
                 <TableHead className="hidden md:table-cell">CPF</TableHead>
                 <TableHead>Cargo</TableHead>
+                <TableHead className="hidden lg:table-cell">Telefone</TableHead>
                 <TableHead className="hidden sm:table-cell">Email</TableHead>
                 <TableHead><span className="sr-only">Ações</span></TableHead>
               </TableRow>
@@ -63,6 +64,7 @@ const EmployeesPage = () => {
                   <TableCell className="font-medium">{employee.nomeCompleto}</TableCell>
                   <TableCell className="hidden md:table-cell">{employee.cpf}</TableCell>
                   <TableCell>{employee.cargo}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{employee.telefone}</TableCell>
                   <TableCell className="hidden sm:table-cell">{employee.email}</TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -82,7 +84,7 @@ const EmployeesPage = () => {
                 </TableRow>
               )) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-24">Nenhum funcionário cadastrado.</TableCell>
+                  <TableCell colSpan={6} className="text-center h-24">Nenhum funcionário cadastrado.</TableCell>
                 </TableRow>
               )}
             </TableBody>
