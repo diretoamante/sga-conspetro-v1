@@ -94,9 +94,9 @@ const ObrasPage = () => {
               ) : obras && obras.length > 0 ? obras.map((obra) => (
                 <TableRow key={obra.id}>
                   <TableCell className="font-medium">{obra.nome}</TableCell>
-                  <TableCell className="hidden md:table-cell">{obra.cliente}</TableCell>
+                  <TableCell className="hidden md:table-cell">{obra.cliente_nome}</TableCell>
                   <TableCell className="hidden sm:table-cell"><Badge>{obra.status}</Badge></TableCell>
-                  <TableCell className="text-right">{obra.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
+                  <TableCell className="text-right">{obra.valor_contrato.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
