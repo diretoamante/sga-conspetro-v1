@@ -1,0 +1,46 @@
+import { Link, useLocation } from "react-router-dom";
+import { Building2, LayoutDashboard, Users, ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
+
+const Sidebar = () => {
+  const location = useLocation();
+  const isActive = (path: string) => location.pathname.startsWith(path);
+
+  return (
+    <aside className="hidden md:flex w-72 flex-shrink-0 bg-gray-100 dark:bg-gray-900 p-4 flex-col border-r">
+      <div className="flex items-center gap-2 mb-8 px-2">
+        <Building2 className="h-8 w-8 text-primary" />
+        <h1 className="text-xl font-bold tracking-tight">CONSERVIAS</h1>
+      </div>
+      <nav className="flex flex-col gap-1">
+        <Link to="/">
+          <Button variant={location.pathname === "/" ? "secondary" : "ghost"} className="w-full justify-start text-md">
+            <LayoutDashboard className="mr-2 h-5 w-5" />
+            Dashboard
+          </Button>
+        </Link>
+        <Collapsible defaultOpen={isActive('/rh')}>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="w-full justify-between text-md">
+              <div className="flex items-center">
+                <Users className="mr-2 h-5 w-5" />
+                Recursos Humanos
+              </div>
+              <ChevronDown className="h-4 w-4 transition-transform [&[data-state=open]]:rotate-180" />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pl-8 pt-1 flex flex-col gap-1">
+            <Link to="/rh/funcionarios">
+              <Button variant={location.pathname.includes("/rh/funcionarios") ? "secondary" : "ghost"} size="sm" className="w-full justify-start">
+                Funcionários
+              </Button>
+            </Link>
+          </CollapsibleContent>
+        </Collapsible>
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;
