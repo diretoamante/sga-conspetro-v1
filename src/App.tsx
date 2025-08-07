@@ -10,6 +10,7 @@ import EmployeesPage from "./pages/rh/EmployeesPage";
 import EmployeeFormPage from "./pages/rh/EmployeeFormPage";
 import ObrasPage from "./pages/obras/ObrasPage";
 import ObraFormPage from "./pages/obras/ObraFormPage";
+import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,6 +22,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<Login />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Dashboard />} />
             {/* RH */}
@@ -32,7 +34,6 @@ const App = () => (
             <Route path="/obras/nova" element={<ObraFormPage />} />
             <Route path="/obras/editar/:id" element={<ObraFormPage />} />
           </Route>
-          {/* As rotas de login/autenticação podem ser adicionadas aqui fora do Layout principal */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -1,13 +1,15 @@
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -16,19 +18,70 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/PageHeader";
 import { cn } from "@/lib/utils";
 import { Employee, employeeSchema, escolaridadeEnum, estadoCivilEnum, cnhCategoriaEnum, tipoContaBancariaEnum } from "@/types/employee";
-import { employeesDB } from "@/data/mock";
+import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
+
+const fetchEmployee = async (id: string) => {
+  const { data, error } = await supabase.from("employees").select("*").eq("id", id).single();
+  if (error) throw error;
+  return data;
+};
 
 const EmployeeFormPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const queryClient = useQueryClient();
   const isEditing = Boolean(id);
 
-  const employee = isEditing ? employeesDB.find(e => e.id === id) : null;
+  const { data: employee, isLoading } = useQuery({
+    queryKey: ['employee', id],
+    queryFn: () => fetchEmployee(id!),
+    enabled: isEditing,
+  });
 
   const form = useForm<Employee>({
     resolver: zodResolver(employeeSchema),
-    defaultValues: (isEditing && employee) ? employee : { salario: 0 },
+    defaultValues: {
+      nomeCompleto: "",
+      cpf: "",
+      email: "",
+      telefone: "",
+      cargo: "",
+      salario: 0,
+    },
+  });
+
+  useEffect(() => {
+    if (employee) {
+      const formData = {
+        ...employee,
+        dataNascimento: employee.dataNascimento ? new Date(employee.dataNascimento) : new Date(),
+        dataAdmissao: employee.dataAdmissao ? new Date(employee.dataAdmissao) : new Date(),
+        cnhValidade: employee.cnhValidade ? new Date(employee.cnhValidade) : undefined,
+      };
+      form.reset(formData);
+    }
+  }, [employee, form]);
+
+  const mutation = useMutation({
+    mutationFn: async (data: Employee) => {
+      const { id: employeeId, ...submissionData } = data;
+      if (isEditing) {
+        const { error } = await supabase.from("employees").update(submissionData).eq("id", employeeId!);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("employees").insert([submissionData]);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      showSuccess(`Funcionário ${isEditing ? 'atualizado' : 'cadastrado'} com sucesso!`);
+      navigate("/rh/funcionarios");
+    },
+    onError: (error: any) => {
+      showError(`Erro ao salvar: ${error.message}`);
+    }
   });
 
   const handleCepLookup = async (cep: string) => {
@@ -54,38 +107,30 @@ const EmployeeFormPage = () => {
     }
   };
 
-  const onSubmit = (data: Employee) => {
+  const onSubmit = async (data: Employee) => {
     const cleanCpf = data.cpf.replace(/\D/g, '');
     
-    // Check for CPF uniqueness
-    const cpfExists = employeesDB.some(
-      (e) => e.cpf.replace(/\D/g, '') === cleanCpf && e.id !== id
-    );
+    const { data: existing, error } = await supabase
+      .from('employees')
+      .select('id')
+      .eq('cpf', cleanCpf)
+      .neq('id', id || '00000000-0000-0000-0000-000000000000');
 
-    if (cpfExists) {
-      form.setError("cpf", {
-        type: "manual",
-        message: "Este CPF já está cadastrado.",
-      });
+    if (error) {
+      showError("Erro ao verificar CPF.");
+      return;
+    }
+    if (existing && existing.length > 0) {
+      form.setError("cpf", { type: "manual", message: "Este CPF já está cadastrado." });
       return;
     }
 
-    try {
-      if (isEditing && employee) {
-        const index = employeesDB.findIndex(e => e.id === id);
-        employeesDB[index] = { ...employee, ...data, cpf: cleanCpf };
-        showSuccess("Funcionário atualizado com sucesso!");
-      } else {
-        const newEmployee = { ...data, id: new Date().getTime().toString(), cpf: cleanCpf };
-        employeesDB.push(newEmployee);
-        showSuccess("Funcionário cadastrado com sucesso!");
-      }
-      navigate("/rh/funcionarios");
-    } catch (error) {
-      showError("Ocorreu um erro ao salvar o funcionário.");
-      console.error(error);
-    }
+    mutation.mutate({ ...data, cpf: cleanCpf });
   };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center">Carregando dados do funcionário...</div>;
+  }
 
   return (
     <>
@@ -115,8 +160,8 @@ const EmployeeFormPage = () => {
                     <FormField control={form.control} name="cpf" render={({ field }) => (<FormItem><FormLabel>CPF</FormLabel><FormControl><Input placeholder="Apenas números" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="rg" render={({ field }) => (<FormItem><FormLabel>RG</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="dataNascimento" render={({ field }) => (<FormItem className="flex flex-col"><FormLabel>Data de Nascimento</FormLabel><Popover><PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>{field.value ? format(field.value, "PPP", { locale: ptBR }) : <span>Escolha uma data</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" /></Button></FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date() || date < new Date("1900-01-01")} initialFocus /></PopoverContent></Popover><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="estadoCivil" render={({ field }) => (<FormItem><FormLabel>Estado Civil</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{estadoCivilEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="escolaridade" render={({ field }) => (<FormItem><FormLabel>Escolaridade</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{escolaridadeEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="estadoCivil" render={({ field }) => (<FormItem><FormLabel>Estado Civil</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{estadoCivilEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="escolaridade" render={({ field }) => (<FormItem><FormLabel>Escolaridade</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{escolaridadeEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
                   </div>
                 </CardContent>
               </Card>
@@ -164,7 +209,7 @@ const EmployeeFormPage = () => {
                   <CardHeader><CardTitle>Dados da CNH (Opcional)</CardTitle></CardHeader>
                   <CardContent className="grid md:grid-cols-3 gap-4">
                     <FormField control={form.control} name="cnhNumero" render={({ field }) => (<FormItem><FormLabel>Número da CNH</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="cnhCategoria" render={({ field }) => (<FormItem><FormLabel>Categoria</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{cnhCategoriaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="cnhCategoria" render={({ field }) => (<FormItem><FormLabel>Categoria</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{cnhCategoriaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="cnhValidade" render={({ field }) => (<FormItem className="flex flex-col"><FormLabel>Validade</FormLabel><Popover><PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>{field.value ? format(field.value, "PPP", { locale: ptBR }) : <span>Escolha uma data</span>}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" /></Button></FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} initialFocus /></PopoverContent></Popover><FormMessage /></FormItem>)} />
                   </CardContent>
                 </Card>
@@ -174,7 +219,7 @@ const EmployeeFormPage = () => {
                     <FormField control={form.control} name="banco" render={({ field }) => (<FormItem><FormLabel>Banco</FormLabel><FormControl><Input placeholder="Ex: 341 (Itaú)" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="agencia" render={({ field }) => (<FormItem><FormLabel>Agência</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="conta" render={({ field }) => (<FormItem><FormLabel>Conta</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="tipoConta" render={({ field }) => (<FormItem><FormLabel>Tipo de Conta</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{tipoContaBancariaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="tipoConta" render={({ field }) => (<FormItem><FormLabel>Tipo de Conta</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger></FormControl><SelectContent>{tipoContaBancariaEnum.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>)} />
                   </CardContent>
                 </Card>
               </div>
@@ -183,7 +228,7 @@ const EmployeeFormPage = () => {
 
           <div className="flex justify-end gap-2 mt-6">
             <Button type="button" variant="outline" onClick={() => navigate("/rh/funcionarios")}>Cancelar</Button>
-            <Button type="submit">Salvar</Button>
+            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Salvando..." : "Salvar"}</Button>
           </div>
         </form>
       </Form>
