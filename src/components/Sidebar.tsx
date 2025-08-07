@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Building2, LayoutDashboard, Users, ChevronDown, HardHat, LogOut } from "lucide-react";
+import { Building2, LayoutDashboard, Users, ChevronDown, HardHat, LogOut, Truck } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,6 +49,12 @@ const Sidebar = () => {
           <Button variant={isActive("/obras") ? "secondary" : "ghost"} className="w-full justify-start text-md">
             <HardHat className="mr-2 h-5 w-5" />
             Obras
+          </Button>
+        </Link>
+        <Link to="/frota">
+          <Button variant={isActive("/frota") ? "secondary" : "ghost"} className="w-full justify-start text-md">
+            <Truck className="mr-2 h-5 w-5" />
+            Frota
           </Button>
         </Link>
       </nav>

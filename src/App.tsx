@@ -10,6 +10,8 @@ import EmployeesPage from "./pages/rh/EmployeesPage";
 import EmployeeFormPage from "./pages/rh/EmployeeFormPage";
 import ObrasPage from "./pages/obras/ObrasPage";
 import ObraFormPage from "./pages/obras/ObraFormPage";
+import FrotaPage from "./pages/frota/FrotaPage";
+import FrotaFormPage from "./pages/frota/FrotaFormPage";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
@@ -33,6 +35,10 @@ const App = () => (
             <Route path="/obras" element={<ObrasPage />} />
             <Route path="/obras/nova" element={<ObraFormPage />} />
             <Route path="/obras/editar/:id" element={<ObraFormPage />} />
+            {/* Frota */}
+            <Route path="/frota" element={<FrotaPage />} />
+            <Route path="/frota/novo" element={<FrotaFormPage />} />
+            <Route path="/frota/editar/:id" element={<FrotaFormPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
