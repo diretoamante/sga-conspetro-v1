@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateCPF } from "@/lib/utils";
 
 // Enums for select fields
 export const escolaridadeEnum = z.enum([
@@ -32,7 +33,9 @@ export const employeeSchema = z.object({
   
   // Dados Pessoais
   nomeCompleto: z.string().min(3, { message: "Nome completo é obrigatório." }),
-  cpf: z.string().length(11, { message: "CPF deve conter 11 dígitos." }).refine(val => /^\d+$/.test(val), { message: "CPF deve conter apenas números." }),
+  cpf: z.string()
+    .min(1, { message: "CPF é obrigatório." })
+    .refine(validateCPF, { message: "CPF inválido." }),
   rg: z.string().optional(),
   dataNascimento: z.date({ required_error: "Data de nascimento é obrigatória." }),
   escolaridade: escolaridadeEnum.optional(),

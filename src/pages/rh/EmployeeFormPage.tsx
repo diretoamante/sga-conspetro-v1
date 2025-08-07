@@ -55,13 +55,28 @@ const EmployeeFormPage = () => {
   };
 
   const onSubmit = (data: Employee) => {
+    const cleanCpf = data.cpf.replace(/\D/g, '');
+    
+    // Check for CPF uniqueness
+    const cpfExists = employeesDB.some(
+      (e) => e.cpf.replace(/\D/g, '') === cleanCpf && e.id !== id
+    );
+
+    if (cpfExists) {
+      form.setError("cpf", {
+        type: "manual",
+        message: "Este CPF já está cadastrado.",
+      });
+      return;
+    }
+
     try {
       if (isEditing && employee) {
         const index = employeesDB.findIndex(e => e.id === id);
-        employeesDB[index] = { ...employee, ...data };
+        employeesDB[index] = { ...employee, ...data, cpf: cleanCpf };
         showSuccess("Funcionário atualizado com sucesso!");
       } else {
-        const newEmployee = { ...data, id: new Date().getTime().toString() };
+        const newEmployee = { ...data, id: new Date().getTime().toString(), cpf: cleanCpf };
         employeesDB.push(newEmployee);
         showSuccess("Funcionário cadastrado com sucesso!");
       }
@@ -119,7 +134,7 @@ const EmployeeFormPage = () => {
                     <FormField control={form.control} name="complemento" render={({ field }) => (<FormItem><FormLabel>Complemento</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="bairro" render={({ field }) => (<FormItem><FormLabel>Bairro</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="cidade" render={({ field }) => (<FormItem><FormLabel>Cidade</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="uf" render={({ field }) => (<FormItem><FormLabel>UF</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={form.control} name="uf" render={({ field }) => (<FormItem><FormLabel>UF</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormMessage>)} />
                   </div>
                 </CardContent>
               </Card>
