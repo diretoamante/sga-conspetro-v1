@@ -10,7 +10,6 @@ import { employeesDB } from "@/data/mock";
 import { Employee } from "@/types/employee";
 import { showSuccess } from "@/utils/toast";
 import { PageHeader } from "@/components/PageHeader";
-import { formatCPF } from "@/lib/formatters";
 
 const EmployeesPage = () => {
   const navigate = useNavigate();
@@ -63,7 +62,7 @@ const EmployeesPage = () => {
               {employees.length > 0 ? employees.map((employee) => (
                 <TableRow key={employee.id}>
                   <TableCell className="font-medium">{employee.nomeCompleto}</TableCell>
-                  <TableCell className="hidden md:table-cell">{formatCPF(employee.cpf)}</TableCell>
+                  <TableCell className="hidden md:table-cell">{employee.cpf}</TableCell>
                   <TableCell>{employee.cargo}</TableCell>
                   <TableCell className="hidden lg:table-cell">{employee.telefone}</TableCell>
                   <TableCell className="hidden sm:table-cell">{employee.email}</TableCell>
